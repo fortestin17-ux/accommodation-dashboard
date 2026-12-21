@@ -6,7 +6,7 @@
 // Local: `SUPABASE_URL=… SUPABASE_ANON_KEY=… npm run build`, then serve dist/ over http.
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
-const PUBLISH = ['index.html', 'supabaseClient.js', 'assets', 'lang', 'book', 'login-themes', 'dash-backgrounds', 'vendor'];
+const PUBLISH = ['index.html', 'supabaseClient.js', 'demo-client.js', 'assets', 'lang', 'book', 'login-themes', 'dash-backgrounds', 'vendor'];
 
 const env = {
   SUPABASE_URL: process.env.SUPABASE_URL || '',
@@ -30,7 +30,7 @@ if (isServerKey(env.SUPABASE_ANON_KEY)) {
 if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
   const seen = Object.keys(process.env).filter((k) => /supa/i.test(k));
   const where = process.env.CF_PAGES ? `Cloudflare Pages, branch ${process.env.CF_PAGES_BRANCH || '?'}` : 'local';
-  console.warn(`build: SUPABASE_URL / SUPABASE_ANON_KEY not set (${where}) — nobody will be able to sign in.`);
+  console.warn(`build: SUPABASE_URL / SUPABASE_ANON_KEY not set (${where}) — the site will run in browser-only demo mode.`);
   console.warn(`build: Supabase-related variables visible to this build: ${seen.length ? seen.join(', ') : 'none'}`);
 }
 

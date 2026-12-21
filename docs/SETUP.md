@@ -42,3 +42,7 @@ Admins create further accounts and invites in Settings. With `require_approval` 
 ## 5. Going live
 
 Turn off `allow_mock_payment` (simulated payment) before accepting real guests.
+
+## Demo mode
+
+If `SUPABASE_URL` or `SUPABASE_ANON_KEY` is empty at build time, the site runs on `demo-client.js`, a localStorage-backed stand-in for the Supabase client with seeded sample data. Demo sign-ins: `admin` / `admin1234`, `alex` / `demo1234`. Set both variables and rebuild to use a real project. To reset demo data, clear the site's local storage.

@@ -124,6 +124,7 @@ header select{font-size:14px;padding:6px 10px;border-radius:999px;background:tra
 <script src="../env.js"></script>
 <script src="i18n.js"></script>
 <script src="../vendor/supabase-js-2.116.0.umd.js"></script>
+<script src="../demo-client.js"></script>
 <script type="module">
 const { createClient } = window.supabase;   // self-hosted copy (vendor/), no third-party CDN
 
@@ -180,7 +181,8 @@ const client = env.SUPABASE_URL && env.SUPABASE_ANON_KEY
       db: { schema: env.SUPABASE_SCHEMA || 'accommodation' },
       global: { headers: { 'x-application-name': 'accommodation-customer' } }
     })
-  : null;
+  // Demo mode (no Supabase project configured): a browser-only stand-in, see ../demo-client.js.
+  : (typeof window.createDemoClient === 'function' ? window.createDemoClient('customer') : null);
 
 function money(amount, currency) {
   try { return new Intl.NumberFormat(loc(), { style: 'currency', currency: currency || 'USD', minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2, maximumFractionDigits: 2 }).format(amount); }
@@ -649,6 +651,11 @@ function renderWho(session) {
 }
 
 async function signIn() {
+  if (client.demo) {   // demo mode: one click signs in as the demo guest
+    const r = await client.auth.signInWithOAuth({ provider: 'google' });
+    if (r.error) notice(friendly(r.error), true); else location.reload();
+    return;
+  }
   // Always show Google's account chooser so a stored admin account is not picked by accident.
   const { error } = await client.auth.signInWithOAuth({
     provider: 'google',
@@ -683,6 +690,7 @@ function initLang() {
   initLang();
   if (!client) { notice(tx('errNotConfigured'), true); return; }
   client.auth.onAuthStateChange((_event, session) => renderWho(session));
+  if (client.demo) notice('Demo mode: "Sign in" signs you in as a demo guest. Payment is simulated. Data stays in this browser.');
   const { data } = await client.auth.getSession();
   renderWho(data.session);
   if (new URLSearchParams(location.search).has('paid')) {   // back from Stripe: the webhook confirms, this only informs

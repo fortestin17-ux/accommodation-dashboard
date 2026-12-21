@@ -34,6 +34,17 @@ A hotel and short-stay operations dashboard with a guest booking site: room turn
 
 ## Quick start
 
+**Demo mode (no database).** Without Supabase settings the build runs entirely in the browser with sample rooms, room types, tasks and bookings stored in `localStorage`:
+
+```bash
+npm run build
+npx serve dist
+```
+
+Staff app: sign in as `admin` / `admin1234` (admin) or `alex` / `demo1234` (staff). Guest site (`/book/`): "Sign in" signs in as a demo guest and payment is simulated. Bookings made on the guest site appear in the staff Bookings page. Payment gateways and Google sign-in are unavailable in demo mode.
+
+**With Supabase:**
+
 ```bash
 SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON_KEY=<anon key> npm run build
 npx serve dist
@@ -47,6 +58,7 @@ Apply `supabase/migrations/0001_schema.sql` first and expose the `accommodation`
 index.html            staff and admin app
 book/                 guest booking site
 supabaseClient.js     staff app data layer (window.AppSupabase)
+demo-client.js        browser-only stand-in for Supabase, used when no project is configured
 lang/                 language packs for the staff app
 functions/            Cloudflare Pages Functions (payments, webhooks, refunds)
 supabase/migrations/  database schema

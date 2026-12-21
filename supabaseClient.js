@@ -22,6 +22,11 @@ export const supabase = createClient && supabaseUrl && supabaseAnonKey
     })
   : null;
 
+// Demo mode: with no Supabase project configured, the app runs against a browser-only stand-in
+// (demo-client.js) so every screen works without a database. Data stays in this browser.
+export const demo = !supabase && typeof window.createDemoClient === 'function';
+const demoClient = demo ? window.createDemoClient('staff') : null;
+
 // Optional super-admin email (unused when empty).
 const ADMIN_EMAIL = '';
 
@@ -52,6 +57,7 @@ function toDashboardUser(p) {
 }
 
 async function requireClient() {
+  if (demoClient) return demoClient;
   if (!supabase) throw new Error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
   return supabase;
 }
@@ -207,14 +213,16 @@ async function updatePassword(password) {
 }
 
 function onAuthChange(callback) {
-  if (!supabase) return () => {};
-  const { data } = supabase.auth.onAuthStateChange((event, session) => callback(event, session));
+  const c = demoClient || supabase;
+  if (!c) return () => {};
+  const { data } = c.auth.onAuthStateChange((event, session) => callback(event, session));
   return () => data.subscription.unsubscribe();
 }
 
 async function signOut() {
-  if (!supabase) return;
-  await supabase.auth.signOut();
+  const c = demoClient || supabase;
+  if (!c) return;
+  await c.auth.signOut();
 }
 
 // Staff list for the Task Board assign menus: admins, or staff granted the Task Board page.
@@ -551,6 +559,7 @@ async function bookingAction(action, args) {
 // A decline / approved cancellation leaves a Stripe payment at 'refund_pending' (migration 0019);
 // the Pages Function refunds it through Stripe or PayPal. 503 = Stripe not configured here, nothing to do.
 async function settleStripeRefunds(client) {
+  if (demoClient) return;
   const { data: { session } } = await client.auth.getSession();
   let res;
   try {
@@ -560,8 +569,21 @@ async function settleStripeRefunds(client) {
   throw new Error('Saved, but the refund did not go through yet. Open Bookings again to retry.');
 }
 
+// Demo mode has no payment gateways: the settings screens load as "not configured", and only the
+// simulated-payment switch (stored with the other settings) can be changed.
+async function demoGatewaySettings(method, body) {
+  if (method === 'POST' && body && Object.prototype.hasOwnProperty.call(body, 'allowMockPayment')) {
+    await saveSetting('allow_mock_payment', !!body.allowMockPayment, true);
+  } else if (method !== 'GET') {
+    throw new Error('Payment gateways are not available in demo mode.');
+  }
+  const all = await fetchSettings();
+  return { configured: false, enabled: false, mode: 'sandbox', allowMockPayment: all.allow_mock_payment === true };
+}
+
 // Settings > Payments. Admin only; the server never returns a stored secret, only a masked tail.
 async function stripeSettings(method, body) {
+  if (demoClient) return demoGatewaySettings(method, body);
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/stripe-settings', {
@@ -576,6 +598,7 @@ async function stripeSettings(method, body) {
 
 // Settings > Payments > PayPal. Same contract as stripeSettings.
 async function paypalSettings(method, body) {
+  if (demoClient) return demoGatewaySettings(method, body);
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/paypal-settings', {
@@ -590,6 +613,7 @@ async function paypalSettings(method, body) {
 
 // Settings > Payments > Square. Same contract as stripeSettings.
 async function squareSettings(method, body) {
+  if (demoClient) return demoGatewaySettings(method, body);
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/square-settings', {
@@ -604,6 +628,7 @@ async function squareSettings(method, body) {
 
 // Settings > Payments > eWAY. Same contract as squareSettings.
 async function ewaySettings(method, body) {
+  if (demoClient) return demoGatewaySettings(method, body);
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/eway-settings', {
@@ -618,6 +643,7 @@ async function ewaySettings(method, body) {
 
 // Settings > Payments > Bank transfer. Same contract as ewaySettings (no secrets, the details are shown to guests).
 async function manualSettings(method, body) {
+  if (demoClient) return demoGatewaySettings(method, body);
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/manual-settings', {
@@ -632,6 +658,7 @@ async function manualSettings(method, body) {
 
 // Admin-pressed backup for guests who paid at eWAY and closed the tab (eWAY has no webhook).
 async function ewaySweep() {
+  if (demoClient) return {};
   const client = await requireClient();
   const { data: { session } } = await client.auth.getSession();
   const res = await fetch('/api/eway-sweep', { method: 'POST', headers: { Authorization: 'Bearer ' + (session ? session.access_token : '') } });
@@ -641,7 +668,8 @@ async function ewaySweep() {
 }
 
 window.AppSupabase = {
-  supabase,
+  supabase: demoClient || supabase,
+  demo,
   stripeSettings,
   paypalSettings,
   squareSettings,
