@@ -1,0 +1,8 @@
+dist/
+node_modules/
+env.js
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/

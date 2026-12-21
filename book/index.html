@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accommodation</title>
+<style>
+:root{--bg:#fbfaf8;--card:#fff;--text:#1c1b19;--muted:#6b6760;--border:#e6e2da;--brand:#1f4fd8;--brand-text:#fff;--danger:#b42318;--ph:#6b6760;--tint:#f1eee8;}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1d1a;--text:#ece9e3;--muted:#a09b92;--border:#2e2c28;--brand:#6b95ff;--brand-text:#0b1020;--danger:#f97066;--ph:#a09b92;--tint:#1b1a17;}}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+header{display:flex;align-items:center;gap:12px;padding:18px 24px;max-width:1080px;margin:0 auto;}
+header img{height:30px;width:auto;}
+header h1{font-size:15px;font-weight:650;letter-spacing:.02em;margin:0;flex:1;}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);padding:8px 20px;}
+button:hover{border-color:var(--muted);}
+button.primary{background:var(--brand);color:var(--brand-text);border-color:var(--brand);}
+button.primary:hover{filter:brightness(1.08);}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);}
+main{max-width:1080px;margin:0 auto;padding:24px 24px 72px;}
+.hero{padding:24px 0 36px;}
+.hero h2{margin:0 0 10px;font-size:clamp(30px,5vw,46px);line-height:1.1;font-weight:650;letter-spacing:-.02em;}
+.hero p{margin:0;color:var(--muted);font-size:18px;max-width:52ch;}
+.notice{padding:2px 0 2px 14px;border-left:3px solid var(--border);color:var(--muted);font-size:15px;margin:20px 0;}
+.notice.err{color:var(--danger);border-left-color:var(--danger);}
+.grid{display:block;}
+.card{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px 40px;padding:28px 0;align-items:center;border-top:1px solid var(--border);}
+.card:last-child{border-bottom:1px solid var(--border);}
+.card .ph{aspect-ratio:3/2;overflow:hidden;background:var(--tint);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--ph);font-size:13px;}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.card .body{padding:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
+.card h3{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;}
+.card .desc{margin:0;color:var(--muted);font-size:16px;max-width:56ch;}
+.chips{display:flex;flex-wrap:wrap;gap:0;color:var(--muted);font-size:14px;}
+.chip{padding:0;border:0;border-radius:0;}
+.chip+.chip::before{content:"·";margin:0 9px;}
+.price{margin-top:6px;font-size:22px;font-weight:650;}
+.price small{font-size:14px;font-weight:400;color:var(--muted);}
+.empty{text-align:center;color:var(--muted);padding:48px 0;}
+.search{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;padding:20px 0;border-top:1px solid var(--border);}
+.search label{display:flex;flex-direction:column;gap:2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0;}
+.search input{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:6px 2px;font-size:16px;text-transform:none;letter-spacing:0;}
+.search input:focus{border-bottom-color:var(--brand);}
+.search #fGuests{width:72px;}
+textarea{width:100%;resize:vertical;}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+.card .actions{display:flex;align-items:center;gap:18px;margin-top:6px;}
+.card .actions button[data-detail]{border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px;color:var(--text);}
+.left{font-size:14px;color:var(--muted);}
+.per{font-size:14px;color:var(--muted);margin-top:-6px;}
+.line{margin:0 0 4px;color:var(--muted);font-size:15px;}
+.left.low{color:var(--danger);}
+button:disabled{opacity:.55;cursor:not-allowed;}
+section.my{margin-top:64px;}
+section.my h2{font-size:24px;margin:0 0 8px;font-weight:650;letter-spacing:-.01em;}
+.bk{padding:18px 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;}
+.bk:last-child{border-bottom:1px solid var(--border);}
+.bk .info{flex:1;min-width:220px;}
+.bk .ref{font-weight:650;}
+.bk .meta{color:var(--muted);font-size:14px;}
+.badge{font-size:13px;color:var(--muted);white-space:nowrap;}
+.badge::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:7px;}
+.badge.ok{color:#067647;}
+.badge.warn{color:#b54708;}
+.badge.bad{color:var(--danger);}
+@media (prefers-color-scheme:dark){.badge.ok{color:#47cd89;}.badge.warn{color:#fdb022;}}
+dialog{border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--text);padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);}
+dialog::backdrop{background:rgba(0,0,0,.45);}
+dialog .dbody{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px;}
+dialog h2{margin:0;font-size:22px;font-weight:650;}
+dialog .big{aspect-ratio:16/9;background:var(--tint);border-radius:12px;overflow:hidden;}
+dialog .big img{width:100%;height:100%;object-fit:cover;display:block;}
+dialog .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;}
+dialog .field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);}
+dialog .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.pol{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.sim{font-size:13px;color:var(--muted);border:1px dashed var(--border);border-radius:10px;padding:8px 10px;}
+.err{color:var(--danger);font-size:14px;}
+header select{font-size:14px;padding:6px 10px;border-radius:999px;background:transparent;}
+[dir=rtl] .search label,[dir=rtl] dialog .field{text-align:right;}
+@media (max-width:720px){
+  header{padding:14px 16px;} main{padding:8px 16px 56px;} .hero{padding:12px 0 24px;}
+  .card{grid-template-columns:1fr;padding:22px 0;gap:14px;}
+  .card .ph{aspect-ratio:16/10;}
+  header h1{font-size:14px;line-height:1.2;}
+  .search{gap:14px 20px;} .search button.primary{flex:1 0 100%;}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="../assets/logo.svg" alt="" onerror="this.style.display='none'">
+  <h1>Accommodation</h1>
+  <select id="langSel" aria-label="Language"></select>
+  <div class="who" id="who"><button class="primary" id="signIn" hidden data-i18n="signIn"></button></div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2 data-i18n="heroH"></h2>
+    <p data-i18n="heroP"></p>
+  </section>
+  <form class="search" id="searchForm" novalidate data-i18n-aria="searchAria">
+    <label><span data-i18n="checkIn"></span><input type="date" id="fIn" required></label>
+    <label><span data-i18n="checkOut"></span><input type="date" id="fOut" required></label>
+    <label><span data-i18n="guests"></span><input type="number" id="fGuests" min="1" max="20" value="2" required></label>
+    <button class="primary" type="submit" data-i18n="search"></button>
+    <button type="button" id="clearSearch" hidden data-i18n="showAll"></button>
+  </form>
+  <div class="notice" id="notice" hidden role="status"></div>
+  <p class="line" id="listLine" role="status"></p>
+  <div class="grid" id="rooms" aria-live="polite"></div>
+  <section class="my" id="mySection" hidden aria-labelledby="myH">
+    <h2 id="myH" data-i18n="myBookings"></h2>
+    <div id="myList"></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dbody" id="dlgBody"></div></dialog>
+
+<!-- Same build-time config as the admin app (written to /env.js), but a SEPARATE client and a
+     separate session key: a customer signing in here never touches an admin session. -->
+<script src="../env.js"></script>
+<script src="i18n.js"></script>
+<script src="../vendor/supabase-js-2.116.0.umd.js"></script>
+<script type="module">
+const { createClient } = window.supabase;   // self-hosted copy (vendor/), no third-party CDN
+
+const env = window.__ENV || {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
+
+// ── language ──
+const LANG_KEY = 'accommodation-customer-lang';
+const I18N = window.BOOK_I18N;
+const LOCALES = { yue: 'zh-HK', zh: 'zh-CN' };
+function pickLang() {
+  try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) return s; } catch (e) { /* storage blocked */ }
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    const c = String(l).toLowerCase();
+    if (c.startsWith('zh-hk') || c.startsWith('yue')) return 'yue';
+    const base = c.split('-')[0];
+    if (I18N[base]) return base;
+  }
+  return 'en';
+}
+let lang = pickLang();
+const loc = () => LOCALES[lang] || lang;
+// Values passed in `v` go into HTML, so callers escape them (esc) first.
+function tx(key, v) {
+  const s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  return v ? s.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : s;
+}
+const nightsTxt = (n) => (n === 1 ? tx('night1') : tx('nightN', { n: esc(n) }));
+const guestsTxt = (n) => (n === 1 ? tx('guest1') : tx('guestN', { n: esc(n) }));
+function applyStatic() {
+  document.documentElement.lang = lang === 'yue' ? 'zh-HK' : lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tx('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tx(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', tx(el.dataset.i18nAria)); });
+  $('langSel').setAttribute('aria-label', tx('language'));
+}
+
+function notice(msg, isError) {
+  const n = $('notice');
+  n.textContent = msg || '';
+  n.hidden = !msg;
+  n.classList.toggle('err', !!isError);
+}
+
+const client = env.SUPABASE_URL && env.SUPABASE_ANON_KEY
+  ? createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce',
+        storage: window.localStorage, storageKey: 'accommodation-customer-auth'
+      },
+      db: { schema: env.SUPABASE_SCHEMA || 'accommodation' },
+      global: { headers: { 'x-application-name': 'accommodation-customer' } }
+    })
+  : null;
+
+function money(amount, currency) {
+  try { return new Intl.NumberFormat(loc(), { style: 'currency', currency: currency || 'USD', minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2, maximumFractionDigits: 2 }).format(amount); }
+  catch (e) { return `${amount} ${esc(currency || '')}`; }
+}
+
+const state = { types: [], results: null, query: null, session: null, my: [] };
+const byId = (id) => (state.results || state.types).find((t) => t.id === id);
+
+function fmtDate(d) { try { return new Date(d + 'T00:00:00').toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } }
+function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
+
+// Server errors come back as plain messages from the database functions; a missing function
+// means migration 0011 has not been run on this project yet.
+// The database functions raise English sentences; map the ones a customer can reach to the page language.
+const SERVER_MSG = [
+  [/check-out must be after check-in/i, 'errCheckout'],
+  [/stays are limited to/i, 'errMaxNights'],
+  [/check-in cannot be in the past/i, 'errPast'],
+  [/sign in required|not signed in/i, 'errSignIn'],
+  [/guest name is required/i, 'errName'],
+  [/room type not available/i, 'errTypeGone'],
+  [/sleeps (\d+) guests at most/i, 'errCapacity', 1],
+  [/no rooms left/i, 'errNoRooms'],
+  [/simulated payment is disabled/i, 'errMockOff'],
+  [/booking not found/i, 'errNotFound'],
+  [/not awaiting payment/i, 'errNotAwaiting'],
+  [/amount does not match/i, 'errAmountMismatch'],
+  [/can no longer be cancelled online/i, 'errNoCancel'],
+  [/invalid booking|checkout failed|^stripe [0-9]+|^paypal [0-9]+|^square [0-9]+|^eway/i, 'errPayStart'],
+  [/failed to fetch|networkerror|load failed/i, 'errOffline'],
+];
+function friendly(e) {
+  const m = (e && e.message) || String(e || '');
+  if (e && (e.code === 'PGRST202' || /could not find the function/i.test(m))) return tx('errNotAvailable');
+  for (const [re, key, grp] of SERVER_MSG) {
+    const hit = re.exec(m);
+    if (hit) return grp ? tx(key, { n: hit[grp] }) : tx(key);
+  }
+  return m;
+}
+
+// A string introduced after a language was translated falls back to that language's older wording
+// (so a translated page never turns half-English); languages with neither get the new English text.
+function useNew(newKey, oldKey) {
+  const L = I18N[lang] || {};
+  return !!L[newKey] || !L[oldKey];
+}
+function priceHtml(t) {
+  if (!state.results) {
+    return useNew('fromNight', 'perNight')
+      ? `<div class="price">${tx('fromNight', { price: money(t.base_price, t.currency) })}</div>`
+      : `<div class="price">${money(t.base_price, t.currency)} <small>${tx('perNight')}</small></div>`;
+  }
+  if (!useNew('priceTotal1', 'priceFor1')) {
+    return `<div class="price">${tx(t.nights === 1 ? 'priceFor1' : 'priceForN', { total: money(t.total, t.currency), n: esc(t.nights), nightly: money(t.nightly_price, t.currency) })}</div>`;
+  }
+  return `<div class="price">${tx(t.nights === 1 ? 'priceTotal1' : 'priceTotalN', { total: money(t.total, t.currency), n: esc(t.nights) })}</div>
+    <div class="per">${tx('priceNightly', { nightly: money(t.nightly_price, t.currency) })}</div>`;
+}
+function leftHtml(t) {
+  if (!state.results) return '';
+  return `<div class="left ${t.rooms_left <= 2 ? 'low' : ''}">${t.rooms_left > 0 ? tx('roomsLeft', { n: esc(t.rooms_left) }) : tx('notAvailable')}</div>`;
+}
+function datesLine(q) {
+  const n = Math.round((new Date(q.out) - new Date(q.in)) / 86400000);
+  return `${esc(fmtDate(q.in))} → ${esc(fmtDate(q.out))} · ${nightsTxt(n)} · ${guestsTxt(q.guests)}`;
+}
+
+function card(t) {
+  const img = safeUrl(t.photo_url);
+  const amenities = Array.isArray(t.amenities) ? t.amenities : [];
+  const searched = !!state.results;
+  // Sold-out cards stay visible with the reason and no Book button; before a search the button leads to the dates.
+  const book = !searched ? `<button class="primary" data-pick="1">${tx('checkDates')}</button>`
+    : t.rooms_left > 0 ? `<button class="primary" data-book="${esc(t.id)}">${tx('book')}</button>` : '';
+  return `<article class="card">
+      <div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(t.name)}" loading="lazy">` : tx('noPhoto')}</div>
+      <div class="body">
+        <h3>${esc(t.name)}</h3>
+        ${t.description ? `<p class="desc">${esc(t.description)}</p>` : ''}
+        <div class="chips"><span class="chip">${tx('sleeps', { n: esc(t.capacity) })}</span>${amenities.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+        ${priceHtml(t)}
+        ${leftHtml(t)}
+        <div class="actions"><button data-detail="${esc(t.id)}">${tx('details')}</button>${book}</div>
+      </div>
+    </article>`;
+}
+
+// One line above the list: what to do before a search, what was found after it.
+function renderLine() {
+  const el = $('listLine');
+  if (!state.types.length) { el.textContent = ''; return; }
+  if (!state.results) { el.textContent = tx('chooseDates'); return; }
+  const avail = state.results.filter((t) => t.rooms_left > 0).length;
+  const q = state.query;
+  el.textContent = (avail ? tx('sumLine', { a: avail, b: state.types.length }) : tx('sumNone'))
+    + ' · ' + fmtDate(q.in) + ' – ' + fmtDate(q.out) + ' · ' + guestsTxt(q.guests);
+}
+
+function goToDates() {
+  $('searchForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('fIn').focus({ preventScroll: true });
+  notice(tx('pickPrompt'));
+}
+
+function renderRooms() {
+  const list = state.results || state.types;
+  const grid = $('rooms');
+  if (!list.length) {
+    grid.innerHTML = `<p class="empty">${state.results ? tx('noFit') : tx('noRooms')}</p>`;
+    return;
+  }
+  grid.innerHTML = list.map(card).join('');
+}
+function render() { renderLine(); renderRooms(); }
+
+async function loadRooms() {
+  const { data, error } = await client.from('room_types').select('*')
+    .eq('is_active', true).order('sort_order').order('id');
+  if (error) throw error;
+  state.types = data || [];
+  render();
+}
+
+// ── dialog helpers ──
+const dlg = $('dlg');
+let opener = null;
+function openDlg(html) {
+  if (!dlg.open) opener = document.activeElement;
+  $('dlgBody').innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  const first = dlg.querySelector('input,textarea,button');
+  if (first) first.focus();
+}
+function closeDlg() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { if (opener && opener.focus && document.contains(opener)) opener.focus(); });
+
+function showDetail(id) {
+  const t = byId(id);
+  if (!t) return;
+  const img = safeUrl(t.photo_url);
+  const amenities = Array.isArray(t.amenities) ? t.amenities : [];
+  openDlg(`<h2 id="dlgTitle">${esc(t.name)}</h2>
+    ${img ? `<div class="big"><img src="${esc(img)}" alt="${esc(t.name)}"></div>` : ''}
+    ${t.description ? `<p>${esc(t.description)}</p>` : ''}
+    <div class="chips"><span class="chip">${tx('sleeps', { n: esc(t.capacity) })}</span>${amenities.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+    ${state.results && state.query ? `<p class="line">${datesLine(state.query)}</p>` : ''}
+    ${priceHtml(t)}
+    ${leftHtml(t)}
+    <div class="btns"><button data-close="1">${tx('close')}</button>${!state.results ? `<button class="primary" data-pick="1">${tx('checkDates')}</button>` : t.rooms_left > 0 ? `<button class="primary" data-book="${esc(t.id)}">${tx('book')}</button>` : ''}</div>`);
+}
+
+// ── booking flow: one summary + details dialog -> hold -> payment (gateway, or the test payment) -> done ──
+function summaryHtml(t, q) {
+  const n = Math.round((new Date(q.out) - new Date(q.in)) / 86400000);
+  const img = safeUrl(t.photo_url);
+  const nightly = t.nightly_price != null ? t.nightly_price : t.base_price;
+  return `${img ? `<div class="big"><img src="${esc(img)}" alt="${esc(t.name)}"></div>` : ''}
+    <div class="row"><strong>${esc(t.name)}</strong><span>${guestsTxt(q.guests)}</span></div>
+    <div class="row"><span>${esc(fmtDate(q.in))} → ${esc(fmtDate(q.out))}</span><span>${nightsTxt(n)}</span></div>
+    ${nightly != null ? `<div class="row"><span>${money(nightly, t.currency)} × ${nightsTxt(n)}</span><span></span></div>` : ''}
+    <div class="row"><strong>${tx('total')}</strong><strong>${money(t.total != null ? t.total : t.base_price * n, t.currency)}</strong></div>`;
+}
+
+// What the guest should know before paying. policy comes from booking_policy() (0037); without it
+// (migration not run) the list is simply left out rather than guessed.
+function policyHtml(q, policy, nextKey) {
+  const li = [];
+  if (policy) {
+    li.push(tx('polTimes', { inT: esc(policy.check_in_time), outT: esc(policy.check_out_time) }));
+    const h = Number(policy.cancel_cutoff_hours) || 0;
+    const m = /^(\d{1,2}):(\d{2})/.exec(policy.check_in_time || '');
+    if (m && useNew('polCancelUntil', 'polCancel0')) {
+      // The date and time free cancellation ends, not "N hours before".
+      const d = new Date(q.in + 'T00:00:00'); d.setHours(Number(m[1]) - h, Number(m[2]));
+      const when = d.toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      li.push(tx('polCancelUntil', { when: esc(when) }));
+    } else {
+      li.push(h > 0 ? tx('polCancelHours', { h: esc(h), t: esc(policy.check_in_time), d: esc(fmtDate(q.in)) })
+                    : tx('polCancel0', { t: esc(policy.check_in_time), d: esc(fmtDate(q.in)) }));
+    }
+  }
+  li.push(tx(nextKey));
+  return `<ul class="pol">${li.map((s) => `<li>${s}</li>`).join('')}</ul>`;
+}
+
+let policyCache = null;
+async function loadPolicy() {
+  if (policyCache) return policyCache;
+  const { data, error } = await client.rpc('booking_policy');
+  if (!error && data) policyCache = data;
+  return policyCache;
+}
+async function loadMethods() {
+  try { const r = await fetch('/api/payment-methods'); if (r.ok) return (await r.json()).methods || []; } catch { /* static preview */ }
+  return [];
+}
+
+// Square takes payments only in its location's currency: leave it out for a room priced in another. When
+// that leaves no way to pay (and a gateway is on), the guest is told so instead of falling to the test payment.
+const forCurrency = (all, cur) => all.filter((m) => !m.currency || !cur || String(m.currency).toUpperCase() === String(cur).toUpperCase());
+function noPayDlg(cur) {
+  openDlg(`<h2 id="dlgTitle">${tx('ppFailTitle')}</h2><p>${tx('noPayCurrency', { cur: esc(cur) })}</p>
+    <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+}
+
+async function startBooking(id) {
+  const t = byId(id);
+  const q = state.query;
+  if (!t || !q) return;
+  if (!state.session) {
+    // Show what they are about to buy first; ask for sign-in only at the pay button.
+    const policy = await loadPolicy();
+    const total = money(t.total != null ? t.total : t.base_price * t.nights, t.currency);
+    openDlg(`<h2 id="dlgTitle">${tx('bookTitle', { name: esc(t.name) })}</h2>
+      ${summaryHtml(t, q)}
+      ${policyHtml(q, policy, policy && policy.require_approval ? 'polNextApproval' : 'polNextInstant')}
+      <p class="sim">${tx('signInToPay')}</p>
+      <div class="btns"><button type="button" data-close="1">${tx('cancel')}</button><button class="primary" type="button" id="signInPay">${tx('signInPay', { total })}</button></div>`);
+    $('signInPay').addEventListener('click', () => {
+      try { sessionStorage.setItem('pending-booking', JSON.stringify({ q, id })); } catch (e) { /* private mode: user just re-picks */ }
+      closeDlg();
+      signIn();
+    });
+    return;
+  }
+  const [policy, allMethods] = await Promise.all([loadPolicy(), loadMethods()]);
+  const methods = forCurrency(allMethods, t.currency);
+  if (allMethods.length && !methods.length) { noPayDlg(t.currency); return; }
+  const testPay = methods.length === 0;   // no gateway on: the test payment, nothing is charged
+  const u = state.session.user;
+  const name = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '';
+  const total = money(t.total != null ? t.total : t.base_price * t.nights, t.currency);
+  const nextKey = policy && policy.require_approval ? 'polNextApproval' : 'polNextInstant';
+  openDlg(`<h2 id="dlgTitle">${tx('bookTitle', { name: esc(t.name) })}</h2>
+    ${summaryHtml(t, q)}
+    ${policyHtml(q, policy, nextKey)}
+    ${testPay ? `<p class="sim">${tx('testPayMsg')}</p>` : ''}
+    <form id="holdForm" class="dbody" style="padding:0">
+      <label class="field">${tx('guestName')}<input id="gName" required minlength="2" value="${esc(name)}" autocomplete="name"></label>
+      <label class="field">${tx('phoneOpt')}<input id="gPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[0-9 +.\-\(\)]*"></label>
+      <label class="field">${tx('noteOpt')}<textarea id="gNote" rows="2"></textarea></label>
+      <div class="err" id="dlgErr" role="alert"></div>
+      <div class="btns"><button type="button" data-close="1">${tx('cancel')}</button><button class="primary" type="submit">${tx('payAmount', { total })}</button></div>
+    </form>`);
+  $('holdForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = ev.submitter; btn.disabled = true;
+    const { data, error } = await client.rpc('create_booking_hold', {
+      p_room_type_id: t.id, p_check_in: q.in, p_check_out: q.out, p_guests: q.guests,
+      p_name: $('gName').value, p_phone: $('gPhone').value.replace(/[^0-9+\-()\s.]/g, '').trim() || null, p_note: $('gNote').value || null });
+    if (error) { $('dlgErr').textContent = friendly(error); btn.disabled = false; return; }
+    payStep(t, q, data, methods, policy, btn);
+  });
+}
+
+// "Pay now" on a held booking in My bookings: same payment step, without the details form.
+async function resumePay(b) {
+  const [policy, allMethods] = await Promise.all([loadPolicy(), loadMethods()]);
+  const methods = forCurrency(allMethods, b.currency);
+  if (allMethods.length && !methods.length) { noPayDlg(b.currency); return; }
+  const t = { name: b.room_type, total: b.total_amount, currency: b.currency };
+  const q = { in: b.check_in, out: b.check_out, guests: b.guests };
+  openDlg(`<h2 id="dlgTitle">${tx('payHow')}</h2>${summaryHtml(t, q)}
+    <div class="err" id="dlgErr" role="alert"></div>
+    <div class="btns"><button type="button" data-close="1">${tx('close')}</button></div>`);
+  payStep(t, q, b.id, methods, policy, null);
+}
+
+// The room is held now. One gateway -> straight to it; several -> the guest picks; none -> test payment.
+function payStep(t, q, bookingId, methods, policy, btn) {
+  const fail = (msg) => { $('dlgErr').textContent = msg; if (btn) btn.disabled = false; };
+  const startGateway = async (id, b) => {
+    if (id === 'manual') { await manualPay(b || btn); return; }
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      const res = await fetch(id === 'paypal' ? '/api/paypal-checkout' : id === 'square' ? '/api/square-checkout' : id === 'eway' ? '/api/eway-checkout' : '/api/create-checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` },
+        body: JSON.stringify({ bookingId }),
+      });
+      if (res.ok) { location.href = (await res.json()).url; return; }
+      if (res.status !== 503) {
+        $('dlgErr').textContent = friendly({ message: (await res.json().catch(() => ({}))).error || tx('errNotAvailable') });
+        (b || btn).disabled = false; return;
+      }
+    } catch { /* no /api (static preview): fall through to the test payment */ }
+    await testPayment(b || btn);
+  };
+  // Bank transfer / PayID: nothing is charged. The hold is extended and the guest gets the details to pay with.
+  const manualPay = async (b) => {
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      const res = await fetch('/api/manual-checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` },
+        body: JSON.stringify({ bookingId }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        $('dlgErr').textContent = friendly({ message: res.status === 503 ? tx('errNotAvailable') : (d.error || tx('errNotAvailable')) });
+        if (b) b.disabled = false; return;
+      }
+      const row = (k, v) => (v ? `<div class="row"><span>${tx(k)}</span><strong>${esc(v)}</strong></div>` : '');
+      const when = new Date(d.expiresAt).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      openDlg(`<h2 id="dlgTitle">${tx('manTitle')}</h2>
+        <p>${tx('manIntro', { amount: esc(money(d.amount, d.currency)) })}</p>
+        ${row('manRef', d.reference)}${row('manAccountName', d.accountName)}${row('manBsb', d.bsb)}${row('manAccountNumber', d.accountNumber)}${row('manPayid', d.payid)}
+        ${d.instructions ? `<p style="white-space:pre-wrap">${esc(d.instructions)}</p>` : ''}
+        <p class="sim">${tx('manHeldUntil', { when: esc(when) })}</p>
+        <p class="sim">${tx('manAfter')}</p>
+        <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+      search(); loadMy();
+    } catch (e) {
+      $('dlgErr').textContent = friendly(e);
+      if (b) b.disabled = false;
+    }
+  };
+  const testPayment = async (b) => {
+    const { error } = await client.rpc('complete_mock_payment', { p_booking_id: bookingId });
+    if (error) { $('dlgErr').textContent = friendly(error); if (b) b.disabled = false; return; }
+    const approval = policy && policy.require_approval;
+    openDlg(`<h2 id="dlgTitle">${tx(approval ? 'receivedTitle' : 'confirmedTitle')}</h2>
+      <p>${tx(approval ? 'receivedMsg' : 'confirmedMsg')}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+    search(); loadMy();
+  };
+  const release = async () => {
+    const { error } = await client.rpc('request_booking_cancellation', { p_booking_id: bookingId, p_reason: null });
+    if (error) { $('dlgErr').textContent = friendly(error); return; }
+    closeDlg(); search(); loadMy();
+  };
+  if (methods.length > 1) {
+    openDlg(`<h2 id="dlgTitle">${tx('payHow')}</h2>
+      ${summaryHtml(t, q)}
+      <p class="sim">${tx('heldMsg2')}</p>
+      <div class="err" id="dlgErr" role="alert"></div>
+      <div class="btns"><button type="button" id="release">${tx('releaseHold')}</button>${methods.map((m) => `<button class="primary" type="button" data-pm="${esc(m.id)}">${tx(m.id === 'paypal' ? 'payPaypal' : m.id === 'square' ? 'paySquare' : m.id === 'eway' ? 'payEway' : m.id === 'manual' ? 'payManual' : 'payCard')}</button>`).join('')}</div>`);
+    $('release').addEventListener('click', release);
+    dlg.querySelectorAll('[data-pm]').forEach((b) => b.addEventListener('click', () => { b.disabled = true; startGateway(b.dataset.pm, b); }));
+  } else if (methods.length === 1) {
+    startGateway(methods[0].id, btn);
+  } else {
+    testPayment(btn);
+  }
+}
+
+dlg.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-close],[data-book],[data-pick]');
+  if (!el) return;
+  if (el.dataset.pick) { closeDlg(); goToDates(); }
+  else if (el.dataset.close) closeDlg();
+  else startBooking(Number(el.dataset.book));
+});
+$('rooms').addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-detail],[data-book],[data-pick]');
+  if (!el) return;
+  if (el.dataset.detail) showDetail(Number(el.dataset.detail));
+  else if (el.dataset.book) startBooking(Number(el.dataset.book));
+  else goToDates();
+});
+
+// ── availability search ──
+async function search() {
+  if (!state.query) return;
+  const q = state.query;
+  const { data, error } = await client.rpc('search_availability', { p_check_in: q.in, p_check_out: q.out, p_guests: q.guests });
+  if (error) { notice(friendly(error), true); return; }
+  notice('');
+  // Rooms with space for these dates first; the hotel's own order is kept inside each group (sort is stable).
+  state.results = (data || []).slice().sort((a, b) => (b.rooms_left > 0) - (a.rooms_left > 0));
+  $('clearSearch').hidden = false;
+  render();
+}
+
+$('searchForm').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  // novalidate: the browser's own date bubble is untranslated, so check here and use the page's language.
+  const dIn = $('fIn').value, dOut = $('fOut').value;
+  if (!dIn || !dOut) { notice(tx('errPickDates'), true); return; }
+  if (dIn < localISO(new Date())) { notice(tx('errPast'), true); return; }
+  if (dOut <= dIn) { notice(tx('errCheckout'), true); return; }
+  state.query = { in: $('fIn').value, out: $('fOut').value, guests: Math.min(20, Math.max(1, parseInt($('fGuests').value, 10) || 1)) };
+  search();
+});
+$('clearSearch').addEventListener('click', () => {
+  state.results = null; state.query = null; $('clearSearch').hidden = true; notice(''); render();
+});
+$('fIn').addEventListener('change', () => {
+  const v = $('fIn').value;
+  if (!v) return;
+  $('fOut').min = addDays(v, 1);
+  if (!$('fOut').value || $('fOut').value <= v) $('fOut').value = addDays(v, 1);
+});
+$('fIn').min = localISO(new Date());
+$('fOut').min = addDays(localISO(new Date()), 1);
+
+// ── my bookings ──
+const STATUS_CLS = { checkout_pending: 'warn', pending: 'warn', confirmed: 'ok', cancellation_requested: 'warn', cancelled: 'bad', rejected: 'bad', expired: 'bad', checked_in: 'ok', checked_out: '' };
+
+async function loadMy() {
+  const sec = $('mySection');
+  if (!state.session) { sec.hidden = true; return; }
+  const { data, error } = await client.rpc('my_bookings');
+  if (error) { sec.hidden = true; return; }   // function missing (0011 not run): show nothing
+  const list = (data || []).map((b) => (b.status === 'checkout_pending' && b.checkout_expires_at && new Date(b.checkout_expires_at) < new Date()
+    ? { ...b, status: 'expired' } : b));   // the server flips it lazily; show it as lapsed right away
+  state.my = list;
+  renderMy();
+}
+function renderMy() {
+  const sec = $('mySection');
+  if (!state.session) { sec.hidden = true; return; }
+  const list = state.my;
+  sec.hidden = false;
+  $('myList').innerHTML = list.length ? list.map((b) => {
+    const label = I18N.en['st_' + b.status] ? tx('st_' + b.status) : b.status;
+    const cls = STATUS_CLS[b.status] || '';
+    const cancellable = ['checkout_pending', 'pending', 'confirmed'].includes(b.status);
+    return `<div class="bk">
+      <div class="info"><div class="ref">${esc(b.reference)} · ${esc(b.room_type)}</div>
+        <div class="meta">${esc(fmtDate(b.check_in))} → ${esc(fmtDate(b.check_out))} · ${nightsTxt(b.nights)} · ${guestsTxt(b.guests)} · ${money(b.total_amount, b.currency)}${b.room_number ? ' · ' + tx('room', { n: esc(b.room_number) }) : ''}</div></div>
+      <span class="badge ${cls}">${esc(label)}</span>
+      ${b.status === 'checkout_pending' ? `<button class="primary" data-pay="${esc(b.id)}">${tx('payNow')}</button>` : ''}
+      ${cancellable ? `<button data-cancel="${esc(b.id)}">${b.status === 'checkout_pending' ? tx('release') : tx('cancel')}</button>` : ''}
+    </div>`;
+  }).join('') : `<p class="empty" style="padding:12px 0">${tx('noBookings')}</p>`;
+}
+$('myList').addEventListener('click', async (ev) => {
+  const pay = ev.target.closest('[data-pay]');
+  if (pay) {
+    const b = state.my.find((x) => x.id === Number(pay.dataset.pay));
+    if (b) resumePay(b);
+    return;
+  }
+  const el = ev.target.closest('[data-cancel]');
+  if (!el) return;
+  if (!confirm(tx('confirmCancel'))) return;
+  el.disabled = true;
+  const { error } = await client.rpc('request_booking_cancellation', { p_booking_id: Number(el.dataset.cancel), p_reason: null });
+  if (error) { notice(friendly(error), true); el.disabled = false; return; }
+  notice('');
+  // A paid Stripe booking is refunded server-side; with no /api (static preview) or no Stripe it is a no-op.
+  try {
+    const { data: { session } } = await client.auth.getSession();
+    await fetch('/api/refund-booking', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` }, body: JSON.stringify({ bookingId: Number(el.dataset.cancel) }) });
+  } catch { /* an admin can retry from the Bookings page */ }
+  loadMy(); search();
+});
+
+function renderWho(session) {
+  state.session = session;
+  loadMy();
+  const who = $('who');
+  if (!session) {
+    who.innerHTML = `<button class="primary" id="signIn">${tx('signIn')}</button>`;
+    $('signIn').addEventListener('click', signIn);
+    return;
+  }
+  const u = session.user;
+  const name = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || tx('guestFallback');
+  who.innerHTML = `<span>${esc(name)}</span><button id="signOut">${tx('signOut')}</button>`;
+  $('signOut').addEventListener('click', async () => { await client.auth.signOut(); });
+}
+
+async function signIn() {
+  // Always show Google's account chooser so a stored admin account is not picked by accident.
+  const { error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } }
+  });
+  if (error) notice(friendly(error), true);
+}
+
+async function restorePending() {
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem('pending-booking') || 'null'); sessionStorage.removeItem('pending-booking'); } catch (e) { /* ignore */ }
+  if (!p || !p.q || !state.session) return;
+  $('fIn').value = p.q.in; $('fOut').value = p.q.out; $('fGuests').value = p.q.guests;
+  state.query = p.q;
+  await search();
+  if (byId(p.id) && byId(p.id).rooms_left > 0) startBooking(p.id);
+}
+
+function initLang() {
+  const sel = $('langSel');
+  sel.innerHTML = window.BOOK_LANGS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+  sel.value = lang;
+  sel.addEventListener('change', () => {
+    lang = sel.value;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
+    closeDlg(); applyStatic(); render(); renderWho(state.session); renderMy();
+  });
+  applyStatic();
+}
+
+(async function init() {
+  initLang();
+  if (!client) { notice(tx('errNotConfigured'), true); return; }
+  client.auth.onAuthStateChange((_event, session) => renderWho(session));
+  const { data } = await client.auth.getSession();
+  renderWho(data.session);
+  if (new URLSearchParams(location.search).has('paid')) {   // back from Stripe: the webhook confirms, this only informs
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('receivedTitle')}</h2><p>${tx('receivedMsg')}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+  }
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('paypal') === 'return' && sp.get('token')) {   // back from PayPal: capture now, only if the hold is still on
+    const orderId = sp.get('token');
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('receivedTitle')}</h2><p>${tx('ppConfirming')}</p>`);
+    let body = {};
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      const res = await fetch('/api/paypal-capture', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` },
+        body: JSON.stringify({ orderId }),
+      });
+      body = await res.json().catch(() => ({}));
+      body.ok = res.ok;
+    } catch (e) { body = { error: e.message }; }
+    const msg = body.status === 'paid' ? tx('receivedMsg')
+      : body.status === 'pending' ? tx('ppPending')
+      : body.status === 'expired' ? tx('ppExpired')
+      : body.status === 'refunded' ? tx('ppRefunded')
+      : body.status === 'refund_pending' ? tx('ppRefundPending')
+      : body.status === 'not_approved' ? tx('ppCancelled')
+      : body.status === 'declined' ? tx('ppDeclined')
+      : tx('ppFailed') + esc(friendly({ message: body.error || '' }));
+    openDlg(`<h2 id="dlgTitle">${tx(body.status === 'paid' || body.status === 'pending' ? 'receivedTitle' : body.status === 'refunded' || body.status === 'refund_pending' ? 'ppRefundTitle' : 'ppFailTitle')}</h2><p>${msg}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+    if (['paid', 'pending', 'refunded', 'refund_pending', 'expired'].includes(body.status)) loadMy();   // the list was loaded before the capture finished
+  } else if (sp.get('square') === 'return' && sp.get('b')) {   // back from Square: ask Square whether it was paid (the redirect alone proves nothing)
+    const bookingId = Number(sp.get('b'));
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('receivedTitle')}</h2><p>${tx('sqConfirming')}</p>`);
+    let body = {};
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      const res = await fetch('/api/square-confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` },
+        body: JSON.stringify({ bookingId }),
+      });
+      body = await res.json().catch(() => ({}));
+    } catch (e) { body = { error: e.message }; }
+    const msg = body.status === 'paid' ? tx('receivedMsg')
+      : body.status === 'pending' ? tx('sqPending')
+      : body.status === 'refunded' ? tx('sqRefunded')
+      : body.status === 'refund_pending' ? tx('sqRefundPending')
+      : body.status === 'not_paid' ? tx('sqNotPaid')
+      : body.status === 'declined' ? tx('sqDeclined')
+      : tx('sqFailed') + esc(friendly({ message: body.error || '' }));
+    openDlg(`<h2 id="dlgTitle">${tx(body.status === 'paid' || body.status === 'pending' ? 'receivedTitle' : body.status === 'refunded' || body.status === 'refund_pending' ? 'ppRefundTitle' : 'ppFailTitle')}</h2><p>${msg}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+    if (['paid', 'pending', 'refunded', 'refund_pending', 'expired'].includes(body.status)) loadMy();
+  } else if (sp.get('eway') === 'return' && sp.get('b')) {   // back from eWAY: ask eWAY whether it was paid (the redirect alone proves nothing)
+    const bookingId = Number(sp.get('b'));
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('receivedTitle')}</h2><p>${tx('ewConfirming')}</p>`);
+    let body = {};
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      const res = await fetch('/api/eway-confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${session ? session.access_token : ''}` },
+        body: JSON.stringify({ bookingId }),
+      });
+      body = await res.json().catch(() => ({}));
+    } catch (e) { body = { error: e.message }; }
+    const msg = body.status === 'paid' ? tx('receivedMsg')
+      : body.status === 'refunded' ? tx('ewRefunded')
+      : body.status === 'refund_pending' ? tx('ewRefundPending')
+      : body.status === 'not_paid' ? tx('ewNotPaid')
+      : body.status === 'declined' ? tx('ewDeclined')
+      : tx('ewFailed') + esc(friendly({ message: body.error || '' }));
+    openDlg(`<h2 id="dlgTitle">${tx(body.status === 'paid' || body.status === 'pending' ? 'receivedTitle' : body.status === 'refunded' || body.status === 'refund_pending' ? 'ppRefundTitle' : 'ppFailTitle')}</h2><p>${msg}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+    if (['paid', 'pending', 'refunded', 'refund_pending', 'expired'].includes(body.status)) loadMy();
+  } else if (sp.get('eway') === 'cancel') {   // the guest pressed Cancel on eWAY's page
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('ppFailTitle')}</h2><p>${tx('ewNotPaid')}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+  } else if (sp.get('paypal') === 'cancel') {
+    history.replaceState(null, '', location.pathname);
+    openDlg(`<h2 id="dlgTitle">${tx('ppFailTitle')}</h2><p>${tx('ppCancelled')}</p>
+      <div class="btns"><button class="primary" data-close="1">${tx('done')}</button></div>`);
+  }
+  try { await loadRooms(); await restorePending(); }
+  catch (e) { notice(tx('errLoadRooms') + friendly(e), true); $('rooms').innerHTML = ''; }
+})();
+</script>
+</body>
+</html>
